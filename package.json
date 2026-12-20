@@ -27,8 +27,7 @@
     "prisma:migrate": "prisma migrate dev"
   },
   "dependencies": {
-    "better-sqlite3": "^13.2.0",
-    "dotenv": "^17.2.3"
+    "better-sqlite3": "^13.2.0"
   },
   "devDependencies": {
     "@codemirror/lang-markdown": "^6.5.0",
@@ -55,6 +54,7 @@
     "concurrently": "^9.2.1",
     "cross-env": "^10.1.0",
     "date-fns": "^4.1.0",
+    "dotenv": "^17.4.2",
     "electron": "^45.8.2",
     "electron-builder": "26.18.0",
     "eslint": "^9",
@@ -91,6 +91,11 @@
       "lib/electronSecurity.js",
       "preload.js",
       "public/**/*",
+      "!public/pics/**",
+      "!node_modules/better-sqlite3/deps/**",
+      "!node_modules/better-sqlite3/src/**",
+      "!node_modules/better-sqlite3/build/Release/obj/**",
+      "!node_modules/node-addon-api/**",
       "package.json"
     ],
     "extraResources": [
@@ -98,7 +103,8 @@
         "from": "out",
         "to": "out",
         "filter": [
-          "**/*"
+          "**/*",
+          "!pics/**"
         ]
       }
     ],

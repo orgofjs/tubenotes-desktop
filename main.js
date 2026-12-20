@@ -1,6 +1,3 @@
-// Load environment variables first
-require('dotenv').config();
-
 const { app, BrowserWindow, ipcMain, protocol, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -45,12 +42,6 @@ function openExternalUrl(targetUrl) {
   shell.openExternal(externalUrl).catch(error => {
     console.error(`[Navigation] Failed to open external URL: ${externalUrl}`, error);
   });
-}
-
-// DATABASE_URL'i app.whenReady'den ÖNCE ayarlayalım (boş bir değerle başlayalım)
-// Bu, require sırasında adaptörün çökmesini engelleyecek
-if (!process.env.DATABASE_URL) {
-  process.env.DATABASE_URL = 'file:./temp.db'; // Geçici değer
 }
 
 function createWindow() {
