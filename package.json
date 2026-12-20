@@ -81,7 +81,10 @@
     "effect": "3.22.1",
     "glob": "14.0.6",
     "minimatch": "11.0.19",
-    "tar": "8.1.10"
+    "tar": "8.1.10",
+    "@electron/rebuild": {
+      "node-gyp": "13.2.0"
+    }
   },
   "build": {
     "appId": "com.tubenotes.app",
