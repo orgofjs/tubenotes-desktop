@@ -62,31 +62,35 @@ export default function Sidebar({
   const [activeSelection, setActiveSelection] = useState<{
     type: SelectionType;
     id: string;
-  } | null>(() => {
-    // Load from localStorage on mount
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('sidebarActiveSelection');
-      if (saved) {
-        try {
-          return JSON.parse(saved);
-        } catch (e) {
-          // Fallback to default
-        }
-      }
-    }
-    return { type: 'folder', id: selectedFolderId };
-  });
+  } | null>(null);
 
   // Collapsible sidebar state
-  const [isCollapsed, setIsCollapsed] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('sidebarCollapsed');
-      return saved === 'true';
-    }
-    return false;
-  });
+  const [isCollapsed, setIsCollapsed] = useState(false);
   const desktopCollapsed = useRef(isCollapsed);
   const isMobileViewport = useRef(false);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const savedSelection = localStorage.getItem('sidebarActiveSelection');
+      if (savedSelection) {
+        try {
+          setActiveSelection(JSON.parse(savedSelection) as {
+            type: SelectionType;
+            id: string;
+          });
+        } catch {
+          setActiveSelection({ type: 'folder', id: selectedFolderId });
+        }
+      } else {
+        setActiveSelection({ type: 'folder', id: selectedFolderId });
+      }
+
+      const storedCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+      desktopCollapsed.current = storedCollapsed;
+      setIsCollapsed(window.matchMedia('(max-width: 767px)').matches || storedCollapsed);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [selectedFolderId]);
 
   // Settings modal state
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -101,20 +105,24 @@ export default function Sidebar({
   useEffect(() => {
     const mediaQuery = window.matchMedia('(max-width: 767px)');
     const syncSidebarWithViewport = () => {
-      if (mediaQuery.matches && !isMobileViewport.current) {
-        desktopCollapsed.current = isCollapsed;
-        isMobileViewport.current = true;
-        setIsCollapsed(true);
-      } else if (!mediaQuery.matches && isMobileViewport.current) {
-        isMobileViewport.current = false;
-        setIsCollapsed(desktopCollapsed.current);
-      }
+      setIsCollapsed((current) => {
+        if (mediaQuery.matches && !isMobileViewport.current) {
+          desktopCollapsed.current = current;
+          isMobileViewport.current = true;
+          return true;
+        }
+        if (!mediaQuery.matches && isMobileViewport.current) {
+          isMobileViewport.current = false;
+          return desktopCollapsed.current;
+        }
+        return current;
+      });
     };
 
     syncSidebarWithViewport();
     mediaQuery.addEventListener('change', syncSidebarWithViewport);
     return () => mediaQuery.removeEventListener('change', syncSidebarWithViewport);
-  }, [isCollapsed]);
+  }, []);
 
   // Save active selection to localStorage
   useEffect(() => {
@@ -122,11 +130,6 @@ export default function Sidebar({
       localStorage.setItem('sidebarActiveSelection', JSON.stringify(activeSelection));
     }
   }, [activeSelection]);
-
-  // Load canvases on mount
-  useEffect(() => {
-    loadCanvases();
-  }, []);
 
   const loadCanvases = async () => {
     try {
@@ -136,6 +139,14 @@ export default function Sidebar({
       console.error('Failed to load canvases:', error);
     }
   };
+
+  // Load canvases on mount
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      void loadCanvases();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   const toggleFolder = (folderId: string) => {
     const newExpanded = new Set(expandedFolders);
@@ -227,7 +238,7 @@ export default function Sidebar({
         >
           <div
             className={`
-              flex items-center ${isCollapsed ? 'justify-center px-2 py-5' : 'gap-2 px-4 py-3'} cursor-pointer
+              flex items-center ${isCollapsed ? 'justify-center px-2 py-4' : 'gap-2 rounded-md px-3 py-2'} cursor-pointer
               transition-all duration-200
               ${activeSelection?.type === 'folder' && activeSelection?.id === folder.id
                 ? 'bg-accent-primary text-background'
@@ -325,22 +336,26 @@ export default function Sidebar({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
-                className="p-4 border-b-2 border-border-color"
+                className="border-b-2 border-border-color px-4 py-3"
               >
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <h1 className="text-display text-3xl text-accent-primary mb-1">
-                      {t('tubeNotes')}
-                    </h1>
-                    <p className="text-xs text-foreground-muted font-mono">
-                      {t('visualVideoKnowledgeBase')}
-                    </p>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex size-9 shrink-0 items-center justify-center border-2 border-accent-primary bg-accent-primary text-sm font-black text-background">
+                      TN
+                    </div>
+                    <div className="min-w-0">
+                      <h1 className="truncate text-display text-lg text-foreground">
+                        {t('tubeNotes')}
+                      </h1>
+                      <p className="mt-0.5 truncate text-[10px] text-foreground-muted font-mono uppercase tracking-wider">
+                        {t('visualVideoKnowledgeBase')}
+                      </p>
+                    </div>
                   </div>
                   {/* Hamburger Menu Button - Expanded */}
                   <button
                     onClick={() => setIsCollapsed(!isCollapsed)}
-                    className="p-2 text-accent-primary hover:text-accent-secondary 
-                      hover:bg-surface-hover transition-colors"
+                    className="size-9 shrink-0 flex items-center justify-center border border-transparent text-foreground-muted hover:border-border-color hover:bg-surface-hover hover:text-accent-primary transition-colors"
                     title={t('collapseSidebar')}
                   >
                     <Menu size={24} />
@@ -354,13 +369,12 @@ export default function Sidebar({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
-                className="p-4 flex justify-center"
+                className="px-2 py-3 flex justify-center"
               >
                 {/* Hamburger Menu Button - Collapsed */}
                 <button
                   onClick={() => setIsCollapsed(!isCollapsed)}
-                  className="p-3 text-accent-primary hover:text-accent-secondary 
-                    hover:bg-surface-hover transition-colors"
+                  className="size-10 flex items-center justify-center border border-transparent text-foreground-muted hover:border-border-color hover:bg-surface-hover hover:text-accent-primary transition-colors"
                   title={t('expandSidebar')}
                 >
                   <Menu size={28} />
@@ -380,9 +394,14 @@ export default function Sidebar({
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.2 }}
-              className="p-4"
+              className="px-4 py-3"
             >
               <div className="relative">
+                <Search
+                  aria-hidden="true"
+                  size={15}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-foreground-muted"
+                />
                 <input
                   type="text"
                   placeholder={t('searchNotes')}
@@ -392,11 +411,11 @@ export default function Sidebar({
                     onSearch(e.target.value);
                   }}
                   className="
-                    w-full pl-20 pr-4 py-2
+                    w-full pl-9 pr-3 py-2.5
                     bg-background
-                    border-2 border-border-color
-                    text-sm font-mono
-                    focus:border-accent-primary focus:outline-none
+                    border border-border-color
+                    text-xs font-mono
+                    focus:border-accent-primary focus:ring-1 focus:ring-accent-primary/30 focus:outline-none
                     transition-colors
                     placeholder:text-foreground-muted
                   "
@@ -407,7 +426,7 @@ export default function Sidebar({
         </AnimatePresence>
 
         {/* Quick Actions */}
-        <div className={`${isCollapsed ? 'px-2 py-4' : 'px-4 py-4'} ${isCollapsed ? 'space-y-4' : 'space-y-2'} border-b-2 border-border-color`}>
+        <div className={`${isCollapsed ? 'px-2 py-3' : 'px-4 py-3'} ${isCollapsed ? 'space-y-2' : 'space-y-1'} border-b border-border-color`}>
           <QuickActionButton
             icon={<Star size={isCollapsed ? 22 : 16} />}
             label={t('important')}
@@ -433,8 +452,8 @@ export default function Sidebar({
         </div>
 
         {/* Folders */}
-        <div className={`${isCollapsed ? 'px-2 py-4' : 'px-4 py-4'}`}>
-          <div className={`flex items-center ${isCollapsed ? 'justify-center mb-4' : 'justify-between mb-3'}`}>
+        <div className={`${isCollapsed ? 'px-2 py-3' : 'px-4 py-3'}`}>
+          <div className={`flex items-center ${isCollapsed ? 'justify-center mb-2' : 'justify-between mb-2'}`}>
             {!isCollapsed && (
               <h2 className="text-xs font-mono text-foreground-muted uppercase">
                 {t('folders')}
@@ -496,8 +515,8 @@ export default function Sidebar({
         </div>
 
         {/* Canvases Section */}
-        <div className={`${isCollapsed ? 'px-2 py-4' : 'px-4 py-4'} border-t-2 border-border-color`}>
-          <div className={`flex items-center ${isCollapsed ? 'justify-center mb-4' : 'justify-between mb-3'}`}>
+        <div className={`${isCollapsed ? 'px-2 py-3' : 'px-4 py-3'} border-t border-border-color`}>
+          <div className={`flex items-center ${isCollapsed ? 'justify-center mb-2' : 'justify-between mb-2'}`}>
             {!isCollapsed && (
               <h2 className="text-xs font-mono text-foreground-muted uppercase">
                 {t('canvases')}
@@ -599,7 +618,7 @@ export default function Sidebar({
                 ) : (
                   <div
                     className={`
-                      flex items-center ${isCollapsed ? 'justify-center px-2 py-5' : 'gap-2 px-3 py-2'} cursor-pointer
+                      flex items-center ${isCollapsed ? 'justify-center px-2 py-4' : 'gap-2 rounded-md px-3 py-2'} cursor-pointer
                       transition-all duration-200
                       ${activeSelection?.type === 'canvas' && activeSelection?.id === canvas.id
                         ? 'bg-accent-primary text-background'
@@ -645,7 +664,7 @@ export default function Sidebar({
         </div>
 
         {/* Kanban Board Section */}
-        <div className={`${isCollapsed ? 'px-2 py-4' : 'px-4 py-4'} border-t-2 border-border-color`}>
+        <div className={`${isCollapsed ? 'px-2 py-3' : 'px-4 py-3'} border-t border-border-color`}>
           <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
             {!isCollapsed && (
               <h2 className="text-xs font-mono text-foreground-muted uppercase">
@@ -653,10 +672,10 @@ export default function Sidebar({
               </h2>
             )}
           </div>
-          <div className="mt-3">
+          <div className="mt-2">
             <div
               className={`
-                flex items-center ${isCollapsed ? 'justify-center px-2 py-5' : 'gap-2 px-3 py-2'} cursor-pointer
+                flex items-center ${isCollapsed ? 'justify-center px-2 py-4' : 'gap-2 rounded-md px-3 py-2'} cursor-pointer
                 transition-all duration-200
                 ${activeSelection?.type === 'quickAction' && activeSelection?.id === 'kanban'
                   ? 'bg-accent-primary text-background'
@@ -711,7 +730,7 @@ export default function Sidebar({
                 setActiveSelection({ type: 'quickAction', id: 'settings' });
               }}
               className={`
-                w-full flex items-center ${isCollapsed ? 'justify-center py-5' : 'gap-3 py-3'}
+                w-full flex items-center ${isCollapsed ? 'justify-center py-4' : 'gap-3 px-3 py-2'}
                 transition-all duration-200
                 text-sm font-mono
                 ${activeSelection?.type === 'quickAction' && activeSelection?.id === 'settings'
@@ -755,7 +774,7 @@ function QuickActionButton({
     <button
       onClick={onClick}
       className={`
-        w-full flex items-center ${isCollapsed ? 'justify-center py-5' : 'gap-2 px-4 py-3'}
+        w-full flex items-center ${isCollapsed ? 'justify-center py-4' : 'gap-2 rounded-md px-3 py-2'}
         transition-all duration-200
         text-sm font-mono
         ${isActive

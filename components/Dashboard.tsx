@@ -38,42 +38,41 @@ export default function Dashboard({ notes, onAddNote, onNoteClick, onStatusChang
 
   return (
     <div className="flex-1 h-screen overflow-y-auto bg-background grid-noise">
-      <div className="max-w-400 mx-auto" 
-        style={{ 
-          padding: 'calc(var(--spacing-unit) * 4)',
-          paddingLeft: 'calc(var(--spacing-unit) * 6)'
-        }}
-      >
+      <div className="mx-auto max-w-400 px-6 py-5 sm:px-8 lg:px-10">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-12"
+          className="mb-8"
         >
-          <div className="flex flex-col gap-6 mb-8 xl:flex-row xl:items-end xl:justify-between">
+          <div className="flex flex-col gap-4 border-b border-border-color pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h1 className="text-display text-4xl sm:text-5xl xl:text-6xl text-foreground mb-2 tracking-wider">
+              <h1 className="text-display mb-2 text-3xl text-foreground tracking-wide sm:text-4xl">
                 {t('videoLibrary')}
               </h1>
-              <div className="flex items-center gap-4 text-sm font-mono text-foreground-muted">
-                <span>{notes.length} {notes.length !== 1 ? t('videos') : t('video')}</span>
-                <span className="text-accent-primary">•</span>
-                <span>{notes.filter(n => n.status === 'watched').length} {t('watched')}</span>
-                <span className="text-accent-primary">•</span>
-                <span>{notes.filter(n => n.status === 'important').length} {t('important')}</span>
+              <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-foreground-muted">
+                <span className="border border-border-color bg-surface px-2 py-1">
+                  {notes.length} {notes.length !== 1 ? t('videos') : t('video')}
+                </span>
+                <span className="border border-border-color bg-surface px-2 py-1">
+                  {notes.filter(n => n.status === 'watched').length} {t('watched')}
+                </span>
+                <span className="border border-border-color bg-surface px-2 py-1">
+                  {notes.filter(n => n.status === 'important').length} {t('important')}
+                </span>
               </div>
             </div>
 
             <motion.button
-              whileHover={{ scale: 1.05 }}
+              whileHover={{ y: -1 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => setIsAddingNote(true)}
               className="
-                px-6 py-3 shrink-0 self-start whitespace-nowrap
+                px-4 py-2.5 shrink-0 self-start whitespace-nowrap
                 bg-accent-primary 
                 text-background
                 theme-border
-                text-display text-xl
+                text-display text-sm
                 hover:brightness-110
                 transition-all duration-200
                 flex items-center gap-2
@@ -95,10 +94,10 @@ export default function Dashboard({ notes, onAddNote, onNoteClick, onStatusChang
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              className="p-6 bg-surface border-3 border-accent-primary shadow-[6px_6px_0px_var(--accent-primary)]"
+              className="mt-5 border-2 border-accent-primary bg-surface p-4 shadow-[4px_4px_0px_var(--accent-primary)] sm:p-5"
             >
-              <div className="flex items-center gap-4">
-                <LinkIcon className="text-accent-primary" size={24} />
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <LinkIcon className="hidden shrink-0 text-accent-primary sm:block" size={20} />
                 <input
                   type="text"
                   placeholder={t('pasteYouTubeUrl')}
@@ -168,29 +167,29 @@ export default function Dashboard({ notes, onAddNote, onNoteClick, onStatusChang
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="flex flex-col items-center justify-center py-20 text-center"
+            className="mx-auto flex min-h-[420px] max-w-5xl flex-col items-center justify-center border border-border-color bg-surface/40 px-6 py-16 text-center"
           >
             <Video
               aria-hidden="true"
-              size={72}
+              size={56}
               strokeWidth={1.5}
-              className="mb-6 text-accent-primary"
+              className="mb-5 text-accent-primary"
             />
-            <h2 className="text-display text-4xl mb-3">{t('noVideosYet')}</h2>
-            <p className="text-mono text-sm text-foreground-muted mb-8">
+            <h2 className="text-display mb-2 text-2xl sm:text-3xl">{t('noVideosYet')}</h2>
+            <p className="text-mono mb-6 max-w-md text-sm leading-relaxed text-foreground-muted">
               {t('startBuildingKnowledgeBase')}
             </p>
             <button
               onClick={() => setIsAddingNote(true)}
               className="
-                px-8 py-4
+                px-5 py-3
                 bg-accent-primary
                 text-background
-                border-3 border-background
-                text-display text-2xl
-                shadow-[4px_4px_0px_var(--accent-secondary)]
-                hover:shadow-[6px_6px_0px_var(--accent-secondary)]
-                hover:-translate-x-0.5 hover:-translate-y-0.5
+                border-2 border-accent-primary
+                text-display text-base
+                shadow-[3px_3px_0px_var(--accent-secondary)]
+                hover:shadow-[4px_4px_0px_var(--accent-secondary)]
+                hover:-translate-x-px hover:-translate-y-px
                 transition-all duration-200
               "
             >

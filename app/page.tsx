@@ -376,22 +376,23 @@ export default function Home() {
             <motion.header
               initial={{ y: -100 }}
               animate={{ y: 0 }}
-              className="border-b-2 border-border-color p-6"
+              className="border-b border-border-color px-4 py-3 sm:px-6"
             >
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3">
                   <button
                     onClick={() => setViewMode('notes')}
-                    className="p-2 hover:bg-surface-hover transition-colors"
+                    aria-label={t('back')}
+                    className="flex size-10 items-center justify-center border border-border-color bg-surface hover:border-accent-primary hover:text-accent-primary transition-colors"
                     title={t('back')}
                   >
-                    <ArrowLeft size={24} />
+                    <ArrowLeft size={18} aria-hidden="true" />
                   </button>
                   <div>
-                    <h1 className="text-3xl font-display font-bold uppercase tracking-wider">
+                    <h1 className="text-xl sm:text-2xl font-display font-bold uppercase tracking-wide">
                       {t('kanbanBoard')}
                     </h1>
-                    <p className="text-sm font-mono text-foreground-muted mt-1">
+                    <p className="mt-0.5 text-xs font-mono text-foreground-muted">
                       {t('kanbanBoardDescription')}
                     </p>
                   </div>
