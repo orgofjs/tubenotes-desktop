@@ -7,7 +7,7 @@ on:
   workflow_dispatch: # Manuel tetikleme için
 
 permissions:
-  contents: write # Release oluşturmak için gerekli izin
+  contents: read
 
 jobs:
   build:
@@ -29,6 +29,10 @@ jobs:
     steps:
       - name: Check out git repository
         uses: actions/checkout@v4
+
+      - name: Verify tag matches package version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: node -e "const tag = process.env.GITHUB_REF_NAME.replace(/^v/, ''); const version = require('./package.json').version; if (tag !== version) { console.error('Tag ' + tag + ' does not match package version ' + version); process.exit(1); }"
 
       - name: Install Node.js
         uses: actions/setup-node@v4
@@ -55,19 +59,9 @@ jobs:
       - name: Type check
         run: npx tsc --noEmit
 
-      - name: Rebuild native modules for Electron
-        run: npm run electron-rebuild
-        continue-on-error: false
-
-      - name: Build Next.js
-        run: npm run build
-        env:
-          NODE_ENV: production
-
       - name: Build Electron App
-        run: npm run build-${{ matrix.platform }}
+        run: npm run build-${{ matrix.platform }} -- --publish never
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NODE_ENV: production
           CSC_IDENTITY_AUTO_DISCOVERY: false
 
@@ -76,12 +70,15 @@ jobs:
         with:
           name: ${{ matrix.artifact-name }}
           path: ${{ matrix.artifact-path }}
+          if-no-files-found: error
           retention-days: 7
 
   release:
     needs: build
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
 
     steps:
       - name: Download all artifacts
@@ -103,9 +100,9 @@ jobs:
           generate_release_notes: true
           name: TubeNotes ${{ github.ref_name }}
           body: |
-            ⚠️ **Bu sürüm henüz dijital olarak imzalanmamıştır.**
-            SignPath onayından sonra imzalı sürüm yüklenecektir.
+            ⚠️ **Bu workflow'un oluşturduğu uygulamalar dijital olarak imzalanmamıştır.**
+            Windows SmartScreen veya macOS Gatekeeper uyarı gösterebilir.
             
-            ### İndirme
-            - Windows 10/11 (x64): `TubeNotes-Setup-${{ github.ref_name }}.exe`
-            - macOS (Universal): `TubeNotes-${{ github.ref_name }}.dmg`
+            ### İndirmeler
+            - Windows 10/11 (x64): `.exe` yükleyicisi
+            - macOS: `.dmg` disk imajı (mimari, build runner'ına bağlıdır)
