@@ -134,7 +134,7 @@ export default function Home() {
       const metadata = await fetchYouTubeMetadata(url);
       if (!metadata) {
         setError(t('failedToFetchMetadata'));
-        return;
+        return false;
       }
 
       const newNote = storage.addNote({
@@ -147,9 +147,11 @@ export default function Home() {
       });
 
       setNotes([...notes, newNote]);
+      return true;
     } catch (err) {
       setError(t('failedToAddVideo'));
       console.error('Error adding note:', err);
+      return false;
     }
   };
 

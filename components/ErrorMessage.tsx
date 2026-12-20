@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, X } from 'lucide-react';
 
 interface ErrorMessageProps {
   message: string;
@@ -28,9 +28,11 @@ export default function ErrorMessage({ message, onDismiss }: ErrorMessageProps) 
           {onDismiss && (
             <button
               onClick={onDismiss}
+              aria-label={t('close')}
+              title={t('close')}
               className="text-foreground-muted hover:text-accent-primary transition-colors"
             >
-              ?
+              <X size={20} aria-hidden="true" />
             </button>
           )}
         </div>

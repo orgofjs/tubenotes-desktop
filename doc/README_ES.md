@@ -45,45 +45,24 @@ TubeNotes es un sistema moderno de gestión visual del conocimiento para videos 
 - Sistema de Organización
 - Soporte de Temas
 - Búsqueda y Filtrado
-- Almacenamiento Local
+- Almacenamiento local (notas de video en localStorage; lienzos, Kanban y carpetas en SQLite)
 
 ### Tecnologías
 
 | Categoría | Tecnología |
 |-----------|------------|
-| Framework | Next.js 16.1.6 (App Router, Turbopack) |
-| Escritorio | Electron 40.0.0 + electron-builder |
-| Base de Datos | SQLite (better-sqlite3 12.6.2) |
-| ORM | Prisma 6.19.2 (definición de esquema) |
+| Framework | Next.js 16.5.3 (App Router, Turbopack) |
+| Escritorio | Electron 45.8.2 + electron-builder 26.18.0 |
+| Base de Datos | SQLite (better-sqlite3 13.2.0) |
+| ORM | Prisma 6.19.3 (definición de esquema) |
 | Lenguaje | TypeScript 5 |
 | Estilos | Tailwind CSS 4 |
-| Canvas | @xyflow/react 12.10.0 (React Flow) |
-| Editor (Notas) | Tiptap 3.15.3 (StarterKit, Link, Placeholder, CharacterCount) |
-| Editor (Markdown) | CodeMirror 4.25.4 (@uiw/react-codemirror) |
-| Animación | Framer Motion 12.26.2 |
+| Canvas | @xyflow/react 12.12.1 (React Flow) |
+| Editor (Notas) | Tiptap 3.35.3 (StarterKit, Link, Placeholder, CharacterCount) |
+| Editor (Markdown) | CodeMirror 4.25.14 (@uiw/react-codemirror) |
+| Animación | Framer Motion 12.43.0 |
 | Iconos | Lucide React 0.562.0 |
-| Fecha | date-fns 4.1.0 |
-| PWA | @ducanh2912/next-pwa 10.2.9 |
-
-- PWA está desactivado por defecto; para activarlo, aplica el siguiente cambio en el archivo `next.config.ts`:
-
-```js
-// Línea 32-34
-
-// (eliminar)
-withPWA({
-  dest: "public",
-  disable: true,
-  register: false,
-})
-
-// (añadir)
-withPWA({
-  dest: "public",
-  disable: process.env.NODE_ENV === "development",
-  register: true,
-})
-```
+| Fecha | date-fns 4.4.0 |
 
 ### Requisitos del Sistema
 
@@ -95,7 +74,7 @@ withPWA({
 - Disco: 300MB de espacio libre
 
 **Desarrollo**
-- Node.js 18.x+
+- Node.js 22.12+
 - npm 9.x+
 - Git
 
@@ -128,9 +107,9 @@ npm run build-linux
 Edita `app/globals.css`:
 
 ```css
-:root[data-theme="dark"] {
-  --color-bg: #0a0a0a;
-  --color-primary: #ff0000;
+:root[data-theme="cyberpunk-dark"] {
+  --background: #0a0a0a;
+  --accent-primary: #ff3366;
 }
 ```
 
@@ -138,6 +117,8 @@ Edita `app/globals.css`:
 - Windows: `%APPDATA%/tubenotes/tubenotes.db` (SQLite)
 - macOS: `~/Library/Application Support/tubenotes/tubenotes.db`
 - Linux: `~/.config/tubenotes/tubenotes.db`
+- Las notas de video se guardan por separado en el `localStorage` de la aplicación.
+- La base de datos SQLite contiene los lienzos, las tareas Kanban y las carpetas.
 
 ### Licencia
 
@@ -148,8 +129,8 @@ Licencia Apache 2.0 - consulta el archivo [LICENSE](../LICENSE).
 <div align="center">
   <p>Hecho por <a href="https://github.com/orgofjs">orgofjs</a></p>
   <p>
-    <a href="https://github.com/orgofjs/tubenotes/stargazers">Estrella</a> |
-    <a href="https://github.com/orgofjs/tubenotes/issues">Reportar Error</a> |
-    <a href="https://github.com/orgofjs/tubenotes/issues">Solicitar Función</a>
+    <a href="https://github.com/orgofjs/tubenotes-desktop/stargazers">Estrella</a> |
+    <a href="https://github.com/orgofjs/tubenotes-desktop/issues">Reportar Error</a> |
+    <a href="https://github.com/orgofjs/tubenotes-desktop/issues">Solicitar Función</a>
   </p>
 </div>

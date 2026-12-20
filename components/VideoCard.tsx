@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
-import { Clock, Eye, EyeOff, Star, Trash2 } from 'lucide-react';
+import { Clock, Eye, EyeOff, ImageOff, Star, Trash2 } from 'lucide-react';
 import { VideoNote } from '@/types';
 import { getYouTubeThumbnail } from '@/lib/youtube';
 import { format } from 'date-fns';
@@ -69,7 +69,7 @@ export default function VideoCard({ note, onClick, onStatusChange, onDelete }: V
         ) : (
           <div className="w-full h-full flex items-center justify-center text-foreground-muted">
             <div className="text-center">
-              <div className="text-4xl mb-2">??</div>
+              <ImageOff aria-hidden="true" size={36} className="mx-auto mb-2" />
               <div className="text-xs font-mono">{t('noThumbnail')}</div>
             </div>
           </div>

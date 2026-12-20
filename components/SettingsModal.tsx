@@ -247,7 +247,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                             3. {t('privacyInternetUsage')}
                           </h4>
                           <ul className="space-y-2 text-xs font-mono text-foreground-muted leading-relaxed">
-                            <li>• {t('privacyUpdateChecks')}</li>
+                            <li>• {t('privacyYouTubeRequests')}</li>
                             <li>• {t('privacyExternalLinks')}</li>
                           </ul>
                         </div>

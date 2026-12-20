@@ -111,7 +111,6 @@ THEME_GUIDE.md
 # github internal folder
 .github/UPDATES/
 .github/ProjectFlow.md
-.github/copilot-instructions.md
 .github/frontend-design.md
 
 /lib/generated/prisma

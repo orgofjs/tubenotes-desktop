@@ -33,7 +33,7 @@ jobs:
       - name: Install Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 26
           cache: 'npm'
 
       - name: Install Python setuptools (macOS)
@@ -43,12 +43,21 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      - name: Run security regression tests
+        run: npm test
+
+      - name: Lint security boundaries
+        run: npx eslint main.js lib/electronSecurity.js test/electronSecurity.test.js eslint.config.mjs
+
+      - name: Type check
+        run: npx tsc --noEmit
+
       - name: Rebuild native modules for Electron
         run: npm run electron-rebuild
         continue-on-error: false
-
-      - name: Generate Prisma Client
-        run: npx prisma generate
 
       - name: Build Next.js
         run: npm run build

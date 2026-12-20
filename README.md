@@ -72,45 +72,24 @@ TubeNotes, YouTube videolarınız için modern bir görsel bilgi yönetim sistem
 - Organizasyon Sistemi
 - Tema Desteği
 - Arama ve Filtreleme
-- Yerel Depolama
+- Yerel depolama (video notları için localStorage; canvas, Kanban ve klasörler için SQLite)
 
 ### Teknolojiler
 
 | Kategori | Teknoloji |
 |----------|-----------|
-| Framework | Next.js 16.1.6 (App Router, Turbopack) |
-| Masaüstü | Electron 40.0.0 + electron-builder |
-| Veritabanı | SQLite (better-sqlite3 12.6.2) |
-| ORM | Prisma 6.19.2 (schema tanımı için) |
+| Framework | Next.js 16.5.3 (App Router, Turbopack) |
+| Masaüstü | Electron 45.8.2 + electron-builder 26.18.0 |
+| Veritabanı | SQLite (better-sqlite3 13.2.0) |
+| ORM | Prisma 6.19.3 (schema tanımı için) |
 | Dil | TypeScript 5 |
 | Stil | Tailwind CSS 4 |
-| Canvas | @xyflow/react 12.10.0 (React Flow) |
-| Editör (Not) | Tiptap 3.15.3 (StarterKit, Link, Placeholder, CharacterCount) |
-| Editör (Markdown) | CodeMirror 4.25.4 (@uiw/react-codemirror) |
-| Animasyon | Framer Motion 12.26.2 |
+| Canvas | @xyflow/react 12.12.1 (React Flow) |
+| Editör (Not) | Tiptap 3.35.3 (StarterKit, Link, Placeholder, CharacterCount) |
+| Editör (Markdown) | CodeMirror 4.25.14 (@uiw/react-codemirror) |
+| Animasyon | Framer Motion 12.43.0 |
 | İkonlar | Lucide React 0.562.0 |
-| Tarih | date-fns 4.1.0 |
-| PWA | @ducanh2912/next-pwa 10.2.9 |
-
-- PWA varsayılan olarak kapalıdır, açmak için `next.config.ts` dosyasına aşağıdaki değişikliği uygula:
-
-```js
-// Satır 32-34
-
-// (sil)
-withPWA({
-  dest: "public",
-  disable: true,
-  register: false,
-})
-
-// (ekle)
-withPWA({
-  dest: "public",
-  disable: process.env.NODE_ENV === "development",
-  register: true,
-})
-```
+| Tarih | date-fns 4.4.0 |
 
 ### Sistem Gereksinimleri
 
@@ -122,9 +101,13 @@ withPWA({
 - Disk: 300MB boş alan
 
 **Geliştirme**
-- Node.js 18.x+
+- Node.js 22.12+ (Node 26 LTS recommended)
 - npm 9.x+
 - Git
+
+### Veri Depolama
+
+Masaüstü uygulamasında video notları uygulamanın `localStorage` alanında, canvas'lar, Kanban görevleri ve klasörler ise SQLite veritabanında saklanır. Veritabanı, işletim sisteminin uygulama verileri klasöründeki `tubenotes.db` dosyasıdır.
 
 ### Kurulum
 
@@ -155,9 +138,9 @@ npm run build-linux
 `app/globals.css` dosyasını düzenleyin:
 
 ```css
-:root[data-theme="dark"] {
-  --color-bg: #0a0a0a;
-  --color-primary: #ff0000;
+:root[data-theme="cyberpunk-dark"] {
+  --background: #0a0a0a;
+  --accent-primary: #ff3366;
 }
 ```
 
@@ -194,45 +177,24 @@ TubeNotes is a modern visual knowledge management system for YouTube videos. Tak
 - Organization System
 - Theme Support
 - Search & Filtering
-- Local Storage
+- Local storage (video notes); SQLite (canvases, Kanban tasks, and folders)
 
 ### Technologies
 
 | Category | Technology |
 |----------|------------|
-| Framework | Next.js 16.1.6 (App Router, Turbopack) |
-| Desktop | Electron 40.0.0 + electron-builder |
-| Database | SQLite (better-sqlite3 12.6.2) |
-| ORM | Prisma 6.19.2 (schema definition) |
+| Framework | Next.js 16.5.3 (App Router, Turbopack) |
+| Desktop | Electron 45.8.2 + electron-builder 26.18.0 |
+| Database | SQLite (better-sqlite3 13.2.0) |
+| ORM | Prisma 6.19.3 (schema definition) |
 | Language | TypeScript 5 |
 | Styling | Tailwind CSS 4 |
-| Canvas | @xyflow/react 12.10.0 (React Flow) |
-| Editor (Notes) | Tiptap 3.15.3 (StarterKit, Link, Placeholder, CharacterCount) |
-| Editor (Markdown) | CodeMirror 4.25.4 (@uiw/react-codemirror) |
-| Animation | Framer Motion 12.26.2 |
+| Canvas | @xyflow/react 12.12.1 (React Flow) |
+| Editor (Notes) | Tiptap 3.35.3 (StarterKit, Link, Placeholder, CharacterCount) |
+| Editor (Markdown) | CodeMirror 4.25.14 (@uiw/react-codemirror) |
+| Animation | Framer Motion 12.43.0 |
 | Icons | Lucide React 0.562.0 |
-| Date | date-fns 4.1.0 |
-| PWA | @ducanh2912/next-pwa 10.2.9 |
-
-- PWA is disabled by default; to enable it, apply the following change in the `next.config.ts` file:
-
-```js
-// Ln 32-34
-
-// (delete)
-withPWA({
-  dest: "public",
-  disable: true,
-  register: false,
-})
-
-// (add)
-withPWA({
-  dest: "public",
-  disable: process.env.NODE_ENV === "development",
-  register: true,
-})
-```
+| Date | date-fns 4.4.0 |
 
 ### System Requirements
 
@@ -244,9 +206,13 @@ withPWA({
 - Disk: 300MB free space
 
 **Development**
-- Node.js 18.x+
+- Node.js 22.12+ (Node 26 LTS recommended)
 - npm 9.x+
 - Git
+
+### Data Storage
+
+In the desktop app, video notes are stored in the app's `localStorage`; canvases, Kanban tasks, and folders are stored in SQLite. The database is the `tubenotes.db` file in the operating system's application-data directory.
 
 ### Installation
 
@@ -277,9 +243,9 @@ npm run build-linux
 Edit `app/globals.css`:
 
 ```css
-:root[data-theme="dark"] {
-  --color-bg: #0a0a0a;
-  --color-primary: #ff0000;
+:root[data-theme="cyberpunk-dark"] {
+  --background: #0a0a0a;
+  --accent-primary: #ff3366;
 }
 ```
 
@@ -297,8 +263,8 @@ Apache 2.0 License - see [LICENSE](LICENSE) file.
 <div align="center">
   <p>Made by <a href="https://github.com/orgofjs">orgofjs</a></p>
   <p>
-    <a href="https://github.com/orgofjs/tubenotes/stargazers">Star</a> |
-    <a href="https://github.com/orgofjs/tubenotes/issues">Report Bug</a> |
-    <a href="https://github.com/orgofjs/tubenotes/issues">Request Feature</a>
+    <a href="https://github.com/orgofjs/tubenotes-desktop/stargazers">Star</a> |
+    <a href="https://github.com/orgofjs/tubenotes-desktop/issues">Report Bug</a> |
+    <a href="https://github.com/orgofjs/tubenotes-desktop/issues">Request Feature</a>
   </p>
 </div>

@@ -1,10 +1,15 @@
 // Load environment variables first
 require('dotenv').config();
 
-const { app, BrowserWindow, ipcMain, protocol } = require('electron');
+const { app, BrowserWindow, ipcMain, protocol, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
-const url = require('url');
+const {
+  getNavigationTarget,
+  getSafeExternalUrl,
+  isTrustedInternalUrl,
+  resolveAppResourcePath,
+} = require('./lib/electronSecurity');
 const isDev = process.env.NODE_ENV === 'development';
 
 // CRITICAL: Register protocol as privileged BEFORE app.whenReady
@@ -30,6 +35,18 @@ if (!isDev) {
 let prisma;
 let mainWindow;
 
+function openExternalUrl(targetUrl) {
+  const externalUrl = getSafeExternalUrl(targetUrl);
+  if (!externalUrl) {
+    console.warn(`[Navigation] Blocked unsafe external URL: ${targetUrl}`);
+    return;
+  }
+
+  shell.openExternal(externalUrl).catch(error => {
+    console.error(`[Navigation] Failed to open external URL: ${externalUrl}`, error);
+  });
+}
+
 // DATABASE_URL'i app.whenReady'den ÖNCE ayarlayalım (boş bir değerle başlayalım)
 // Bu, require sırasında adaptörün çökmesini engelleyecek
 if (!process.env.DATABASE_URL) {
@@ -45,7 +62,7 @@ function createWindow() {
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
-      sandbox: false,
+      sandbox: true,
       webSecurity: !isDev, // Disable only in dev for hot reload
       preload: path.join(__dirname, 'preload.js'),
     },
@@ -87,21 +104,9 @@ function createWindow() {
   }
 
   // Debug: Log console messages from renderer
-  mainWindow.webContents.on('console-message', (event, level, message, line, sourceId) => {
+  mainWindow.webContents.on('console-message', (event, level, message) => {
     console.log(`Renderer: ${message}`);
   });
-
-  // Production: Handle external links only, allow internal navigation via IPC
-  if (!isDev) {
-    // Handle new window requests (e.g., target="_blank")
-    mainWindow.webContents.setWindowOpenHandler(({ url: targetUrl }) => {
-      // Open external links in default browser
-      if (targetUrl.startsWith('http://') || targetUrl.startsWith('https://')) {
-        require('electron').shell.openExternal(targetUrl);
-      }
-      return { action: 'deny' }; // Prevent new Electron windows
-    });
-  }
 
   // Pencere kapatıldığında
   mainWindow.on('closed', () => {
@@ -114,17 +119,11 @@ function createWindow() {
 // ============================================
 
 // Navigation: Go to page (bypasses Next.js Router in static export)
-ipcMain.handle('navigation:goto', async (event, path) => {
+ipcMain.handle('navigation:goto', async (event, requestedPath) => {
   if (!mainWindow) return;
   
-  // Map paths to HTML files (trailingSlash: true structure)
-  const pathMap = {
-    '/': 'app://./index.html',
-    '/kanban': 'app://./kanban/index.html',
-  };
-  
-  const targetUrl = pathMap[path] || `app://.${path}/index.html`;
-  console.log(`[Navigation] Loading: ${path} -> ${targetUrl}`);
+  const targetUrl = getNavigationTarget(requestedPath);
+  console.log(`[Navigation] Loading: ${requestedPath} -> ${targetUrl}`);
   
   try {
     await mainWindow.loadURL(targetUrl);
@@ -418,17 +417,16 @@ app.whenReady().then(async () => {
 
       // Register file protocol handler
       // Use process.resourcesPath for extraResources (out/ is not packed in asar)
-      const outDir = path.join(process.resourcesPath, 'out');
-        let requestedUrl = request.url.replace('app://', '');
-        // Remove leading ./ if present
-        requestedUrl = requestedUrl.replace(/^\.\//, '');
-        
-        // Resolve path relative to out directory
-        const filePath = path.normalize(path.join(outDir, requestedUrl));
-        
+      try {
+        const outDir = path.resolve(process.resourcesPath, 'out');
+        const filePath = resolveAppResourcePath(request.url, outDir);
+
         console.log(`[Protocol] Requested: ${request.url} -> Resolved: ${filePath}`);
-        
         callback({ path: filePath });
+      } catch (error) {
+        console.error(`[Protocol] Invalid app URL: ${request.url}`, error);
+        callback({ error: -6 });
+      }
       });
     }
 
@@ -486,7 +484,7 @@ app.whenReady().then(async () => {
     // Global prisma yerine db objesi kullanacağız
     prisma = {
       canvas: {
-        findMany: (options = {}) => {
+        findMany: () => {
           const stmt = db.prepare('SELECT * FROM Canvas ORDER BY updatedAt DESC');
           return stmt.all();
         },
@@ -529,7 +527,7 @@ app.whenReady().then(async () => {
         }
       },
       folder: {
-        findMany: (options = {}) => {
+        findMany: () => {
           const stmt = db.prepare('SELECT * FROM Folder ORDER BY createdAt DESC');
           return stmt.all();
         },
@@ -583,7 +581,7 @@ app.whenReady().then(async () => {
         }
       },
       kanbanTask: {
-        findMany: (options = {}) => {
+        findMany: () => {
           const stmt = db.prepare('SELECT * FROM KanbanTask ORDER BY position ASC');
           return stmt.all();
         },
@@ -704,14 +702,19 @@ app.on('window-all-closed', async () => {
   }
 });
 
-// Güvenlik: External linkleri varsayılan tarayıcıda aç
+// Keep untrusted pages out of Electron windows that expose the preload API.
 app.on('web-contents-created', (event, contents) => {
-  contents.setWindowOpenHandler(({ url }) => {
-    // YouTube linklerini tarayıcıda aç
-    if (url.startsWith('https://www.youtube.com') || url.startsWith('https://youtu.be')) {
-      require('electron').shell.openExternal(url);
-      return { action: 'deny' };
-    }
-    return { action: 'allow' };
+  const guardNavigation = (navigationEvent, targetUrl) => {
+    if (isTrustedInternalUrl(targetUrl, isDev)) return;
+
+    navigationEvent.preventDefault();
+    openExternalUrl(targetUrl);
+  };
+
+  contents.on('will-navigate', guardNavigation);
+  contents.on('will-redirect', guardNavigation);
+  contents.setWindowOpenHandler(({ url: targetUrl }) => {
+    openExternalUrl(targetUrl);
+    return { action: 'deny' };
   });
 });

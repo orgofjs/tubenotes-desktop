@@ -3,13 +3,13 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Plus, Link as LinkIcon } from 'lucide-react';
+import { Plus, Link as LinkIcon, Video } from 'lucide-react';
 import { VideoNote } from '@/types';
 import VideoCard from './VideoCard';
 
 interface DashboardProps {
   notes: VideoNote[];
-  onAddNote: (url: string) => void;
+  onAddNote: (url: string) => Promise<boolean>;
   onNoteClick: (noteId: string) => void;
   onStatusChange: (noteId: string, status: VideoNote['status']) => void;
   onDeleteNote?: (noteId: string) => void;
@@ -24,10 +24,15 @@ export default function Dashboard({ notes, onAddNote, onNoteClick, onStatusChang
   const handleAddNote = async () => {
     if (newNoteUrl.trim()) {
       setIsLoading(true);
-      await onAddNote(newNoteUrl.trim());
-      setNewNoteUrl('');
-      setIsAddingNote(false);
-      setIsLoading(false);
+      try {
+        const added = await onAddNote(newNoteUrl.trim());
+        if (added) {
+          setNewNoteUrl('');
+          setIsAddingNote(false);
+        }
+      } finally {
+        setIsLoading(false);
+      }
     }
   };
 
@@ -45,9 +50,9 @@ export default function Dashboard({ notes, onAddNote, onNoteClick, onStatusChang
           animate={{ opacity: 1, y: 0 }}
           className="mb-12"
         >
-          <div className="flex items-end justify-between mb-8">
+          <div className="flex flex-col gap-6 mb-8 xl:flex-row xl:items-end xl:justify-between">
             <div>
-              <h1 className="text-display text-6xl text-foreground mb-2 tracking-wider">
+              <h1 className="text-display text-4xl sm:text-5xl xl:text-6xl text-foreground mb-2 tracking-wider">
                 {t('videoLibrary')}
               </h1>
               <div className="flex items-center gap-4 text-sm font-mono text-foreground-muted">
@@ -64,7 +69,7 @@ export default function Dashboard({ notes, onAddNote, onNoteClick, onStatusChang
               whileTap={{ scale: 0.95 }}
               onClick={() => setIsAddingNote(true)}
               className="
-                px-6 py-3 
+                px-6 py-3 shrink-0 self-start whitespace-nowrap
                 bg-accent-primary 
                 text-background
                 theme-border
@@ -165,7 +170,12 @@ export default function Dashboard({ notes, onAddNote, onNoteClick, onStatusChang
             animate={{ opacity: 1 }}
             className="flex flex-col items-center justify-center py-20 text-center"
           >
-            <div className="text-8xl mb-6">??</div>
+            <Video
+              aria-hidden="true"
+              size={72}
+              strokeWidth={1.5}
+              className="mb-6 text-accent-primary"
+            />
             <h2 className="text-display text-4xl mb-3">{t('noVideosYet')}</h2>
             <p className="text-mono text-sm text-foreground-muted mb-8">
               {t('startBuildingKnowledgeBase')}
