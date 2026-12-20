@@ -128,6 +128,33 @@ export default function Home() {
     };
   }, []);
 
+  useEffect(() => {
+    const storedEvent = sessionStorage.getItem('pendingSidebarAction');
+    if (!storedEvent) return;
+
+    sessionStorage.removeItem('pendingSidebarAction');
+
+    try {
+      const pendingEvent: unknown = JSON.parse(storedEvent);
+      if (
+        !pendingEvent ||
+        typeof pendingEvent !== 'object' ||
+        !('eventName' in pendingEvent) ||
+        !('detail' in pendingEvent) ||
+        typeof pendingEvent.eventName !== 'string' ||
+        !['selectCanvas', 'selectFolder', 'quickFilter', 'search'].includes(pendingEvent.eventName) ||
+        !pendingEvent.detail ||
+        typeof pendingEvent.detail !== 'object'
+      ) {
+        throw new Error('Invalid pending navigation event');
+      }
+
+      window.dispatchEvent(new CustomEvent(pendingEvent.eventName, { detail: pendingEvent.detail }));
+    } catch (eventError) {
+      console.error('Failed to restore pending navigation event:', eventError);
+    }
+  }, []);
+
   // Add new note
   const handleAddNote = async (url: string) => {
     try {

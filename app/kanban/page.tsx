@@ -22,17 +22,9 @@ export default function KanbanPage() {
             <div className="flex items-center gap-4">
               <button
                 onClick={() => {
-                  // Get return selection from localStorage
-                  const returnSelection = localStorage.getItem('kanbanReturnSelection');
-                  
-                  // Store pending event for after navigation
-                  if (returnSelection) {
-                    localStorage.setItem('pendingNavigationEvent', returnSelection);
-                  }
-                  
                   // Use Electron IPC navigation in production (bypasses Next.js Router)
-                  if (typeof window !== 'undefined' && (window as any).electronAPI?.navigation) {
-                    (window as any).electronAPI.navigation.goto('/');
+                  if (window.electronAPI?.navigation) {
+                    void window.electronAPI.navigation.goto('/');
                   } else {
                     // Fallback for dev mode
                     router.push('/');

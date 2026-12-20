@@ -1,7 +1,7 @@
 ﻿'use client';
 
-import { useState, useEffect } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { useState, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import Sidebar from './Sidebar';
 import { Folder } from '@/types';
 import { foldersAPI } from '@/lib/electronAPI';
@@ -11,16 +11,33 @@ interface MainLayoutProps {
 }
 
 export default function MainLayout({ children }: MainLayoutProps) {
-  const pathname = usePathname();
   const router = useRouter();
   const [folders, setFolders] = useState<Folder[]>([]);
   const [selectedFolderId, setSelectedFolderId] = useState('root');
   const [totalNotes, setTotalNotes] = useState(0);
 
+  const loadFolders = useCallback(async () => {
+    const rootFolder: Folder = {
+      id: 'root',
+      name: 'Tüm Notlar',
+      parentId: null,
+      createdAt: new Date().toISOString(),
+    };
+
+    try {
+      const data = await foldersAPI.getAll();
+      const hasRoot = data.some((folder: Folder) => folder.id === 'root');
+      setFolders(hasRoot ? data : [rootFolder, ...data]);
+    } catch (error) {
+      console.error('Failed to load folders:', error);
+      setFolders([rootFolder]);
+    }
+  }, []);
+
   // Load folders on mount
   useEffect(() => {
-    loadFolders();
-  }, []);
+    void loadFolders();
+  }, [loadFolders]);
 
   // Listen for notes count updates
   useEffect(() => {
@@ -33,31 +50,6 @@ export default function MainLayout({ children }: MainLayoutProps) {
       window.removeEventListener('updateNotesCount', handleNotesUpdate as EventListener);
     };
   }, []);
-
-  const loadFolders = async () => {
-    try {
-      const data = await foldersAPI.getAll();
-      // Always add root folder at the beginning
-      const rootFolder: Folder = {
-        id: 'root',
-        name: 'Tüm Notlar',
-        parentId: null,
-        createdAt: new Date().toISOString(),
-      };
-      // Check if root folder already exists
-      const hasRoot = data.some((f: Folder) => f.id === 'root');
-      setFolders(hasRoot ? data : [rootFolder, ...data]);
-    } catch (error) {
-      console.error('Failed to load folders:', error);
-      // If error, at least show root folder
-      setFolders([{
-        id: 'root',
-        name: 'Tüm Notlar',
-        parentId: null,
-        createdAt: new Date().toISOString(),
-      }]);
-    }
-  };
 
   const handleAddFolder = async (name: string, parentId: string | null) => {
     try {
@@ -77,85 +69,36 @@ export default function MainLayout({ children }: MainLayoutProps) {
     }
   };
 
-  const handleCanvasSelect = (canvasId: string) => {
-    // Check current path (use window.location for static export reliability)
-    const currentPath = typeof window !== 'undefined' ? window.location.pathname : pathname;
-    
-    // Navigate to main page if not there
-    if (currentPath !== '/' && currentPath !== '/index.html') {
-      // Use Electron IPC navigation in production
-      if (typeof window !== 'undefined' && (window as any).electronAPI?.navigation) {
-        (window as any).electronAPI.navigation.goto('/');
-        // After navigation, the page reloads, so we can't dispatch event here
-        // Store in localStorage and read on mount
-        return;
-      } else {
-        router.push('/');
-        return;
-      }
+  const dispatchOrNavigateHome = (eventName: string, detail: Record<string, string>) => {
+    const currentPath = window.location.pathname;
+    if (currentPath === '/' || currentPath === '/index.html') {
+      window.dispatchEvent(new CustomEvent(eventName, { detail }));
+      return;
     }
-    // Already on main page - just dispatch event immediately
-    window.dispatchEvent(new CustomEvent('selectCanvas', { detail: { canvasId } }));
+
+    sessionStorage.setItem('pendingSidebarAction', JSON.stringify({ eventName, detail }));
+    if (window.electronAPI?.navigation) {
+      void window.electronAPI.navigation.goto('/');
+    } else {
+      router.push('/');
+    }
+  };
+
+  const handleCanvasSelect = (canvasId: string) => {
+    dispatchOrNavigateHome('selectCanvas', { canvasId });
   };
 
   const handleFolderSelect = (folderId: string) => {
     setSelectedFolderId(folderId);
-    
-    // Check current path (use window.location for static export reliability)
-    const currentPath = typeof window !== 'undefined' ? window.location.pathname : pathname;
-    
-    // Navigate to main page if not there
-    if (currentPath !== '/' && currentPath !== '/index.html') {
-      // Use Electron IPC navigation in production
-      if (typeof window !== 'undefined' && (window as any).electronAPI?.navigation) {
-        (window as any).electronAPI.navigation.goto('/');
-        // After navigation, the page reloads
-        return;
-      } else {
-        router.push('/');
-        return;
-      }
-    }
-    // Already on main page - just dispatch event immediately
-    window.dispatchEvent(new CustomEvent('selectFolder', { detail: { folderId } }));
+    dispatchOrNavigateHome('selectFolder', { folderId });
   };
 
   const handleQuickFilter = (filter: 'all' | 'important' | 'completed') => {
-    // Check current path (use window.location for static export reliability)
-    const currentPath = typeof window !== 'undefined' ? window.location.pathname : pathname;
-    
-    // Navigate to main page if not there
-    if (currentPath !== '/' && currentPath !== '/index.html') {
-      // Use Electron IPC navigation in production
-      if (typeof window !== 'undefined' && (window as any).electronAPI?.navigation) {
-        (window as any).electronAPI.navigation.goto('/');
-        return;
-      } else {
-        router.push('/');
-        return;
-      }
-    }
-    // Already on main page - just dispatch event immediately
-    window.dispatchEvent(new CustomEvent('quickFilter', { detail: { filter } }));
+    dispatchOrNavigateHome('quickFilter', { filter });
   };
 
   const handleSearch = (query: string) => {
-    // Check current path (use window.location for static export reliability)
-    const currentPath = typeof window !== 'undefined' ? window.location.pathname : pathname;
-    
-    // Navigate to main page if not there
-    if (currentPath !== '/' && currentPath !== '/index.html') {
-      // Use Electron IPC navigation in production
-      if (typeof window !== 'undefined' && (window as any).electronAPI?.navigation) {
-        (window as any).electronAPI.navigation.goto('/');
-        return;
-      } else {
-        router.push('/');
-        return;
-      }
-    }
-    // Already on main page - just dispatch event immediately
-    window.dispatchEvent(new CustomEvent('search', { detail: { query } }));
+    dispatchOrNavigateHome('search', { query });
   };
 
   return (
