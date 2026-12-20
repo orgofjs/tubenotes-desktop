@@ -3,6 +3,16 @@
 ## Project Overview
 TubeNotes is a **Visual Video Knowledge Base** - an Electron + Next.js application for YouTube video note-taking with Canvas (infinite whiteboard) and Kanban features. It uses a unique architecture that combines static export Next.js with Electron's custom protocol system for offline-first functionality.
 
+Read the repository-root `AGENTS.md` for maintained architecture and theme conventions, and `frontend-design.md` for the UI direction. This file supplements those guides; verify examples against the current implementation before reusing them.
+
+### Current project invariants
+
+- The main page switches between notes, canvas, and Kanban state; `/kanban` is a separate route. Do not turn canvas or note selection into URL routes.
+- Electron stores canvases, Kanban tasks, and folders in SQLite through IPC; video notes use `lib/storage.ts` and `localStorage`. Browser development uses Next.js API routes for database-backed features.
+- Packaged Electron serves the Next.js export from `out/` via the privileged `app://` protocol. Keep renderer navigation and IPC validation within the helpers and allowlists in `lib/electronSecurity.js`.
+- The app supports cyberpunk, editorial, and smooth theme families. Use existing CSS variables and named Tailwind v4 utilities; new shadcn components must preserve theme switching and the app's visual identity.
+- Add user-visible text to all four `locales/{en,tr,de,es}/common.json` files.
+
 ---
 
 ## 1. Code Style & Patterns
@@ -264,10 +274,11 @@ const nextConfig: NextConfig = {
 ```
 
 **Key Implications:**
-- No API routes at runtime (Electron uses IPC instead)
+- The packaged Electron app has no Next.js API server at runtime; database-backed UI must use the exposed IPC API.
+- Next.js API routes remain available when running the web development server.
 - No dynamic server-side rendering
 - All routes become static HTML files (`/kanban/index.html`)
-- Client-side navigation via `CustomEvent` dispatch, NOT `router.push()`
+- Canvas and other in-page view changes use events/state, not `router.push()`.
 
 ### View Mode System (NOT URL-based Navigation)
 
@@ -516,14 +527,16 @@ npm run prisma:migrate   # Apply Prisma migrations in development
 
 ### Validation Commands
 ```bash
-npm run lint                              # ESLint for the repository
-npm run lint -- components/CanvasView.tsx # Lint one file
-npm test                                  # Node.js security regression tests
-node --test --test-name-pattern="navigation only maps" test/electronSecurity.test.js # Run a focused test
-npx tsc --noEmit                          # Explicit TypeScript check
-npm run build                             # Next.js static export
-npm run electron-rebuild                  # Rebuild better-sqlite3 for Electron
-npm run build-win                         # Build the Windows installer
+npm run dev                                      # Next.js development server
+npm run electron-dev                             # Next.js + Electron development
+npx eslint                                       # Lint the repository
+npx eslint components/CanvasView.tsx             # Lint one file
+npm test                                         # Run all Node.js tests
+node --test --test-name-pattern="navigation only maps" test/electronSecurity.test.js # Run one named test
+npx tsc --noEmit                                 # Type-check (build ignores TypeScript errors)
+npm run build                                    # Next.js static export
+npm run electron-rebuild                         # Rebuild better-sqlite3 for Electron
+npm run build-win                                # Build the Windows installer
 ```
 
 The security-boundary tests use Node.js's built-in test runner in `test/`. The Next.js config also sets `typescript.ignoreBuildErrors`; CI runs `npx tsc --noEmit` separately.
@@ -751,27 +764,11 @@ export async function fetchYouTubeMetadata(url: string): Promise<YouTubeMetadata
 
 ### SQLite Database Operations (lib/db.ts)
 ```typescript
-import { PrismaClient } from '@prisma/client';
-
-export const prisma = new PrismaClient({ log: ['error'] });
-
-// Canvas operations
-export async function getCanvasById(id: string) {
-  return await prisma.canvas.findUnique({ where: { id } });
-}
-
-export async function updateCanvas(id: string, data: { name?: string; data?: string }) {
-  // Data validation
-  if (data.data === '' || data.data === '{}') {
-    throw new Error('Cannot save empty canvas data');
-  }
-  
-  return await prisma.canvas.update({
-    where: { id },
-    data,
-  });
-}
+// lib/db.ts uses Prisma for Next.js API/server paths.
+// The packaged Electron app instead executes SQL through the facade in main.js.
 ```
+
+`prisma/schema.prisma` documents/generates the Prisma API schema; it is not the packaged Electron database runtime.
 
 ### File System Operations (lib/fileSystem.ts)
 ```typescript

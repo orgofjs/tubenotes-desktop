@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Search, Folder, FolderPlus, ChevronRight, ChevronDown, Star, Clock, Trash2, Grid3x3, Plus, Edit2, Settings, Menu, X, Kanban } from 'lucide-react';
@@ -85,15 +85,35 @@ export default function Sidebar({
     }
     return false;
   });
+  const desktopCollapsed = useRef(isCollapsed);
+  const isMobileViewport = useRef(false);
 
   // Settings modal state
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   // Save collapse state to localStorage
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && !isMobileViewport.current) {
       localStorage.setItem('sidebarCollapsed', isCollapsed.toString());
     }
+  }, [isCollapsed]);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 767px)');
+    const syncSidebarWithViewport = () => {
+      if (mediaQuery.matches && !isMobileViewport.current) {
+        desktopCollapsed.current = isCollapsed;
+        isMobileViewport.current = true;
+        setIsCollapsed(true);
+      } else if (!mediaQuery.matches && isMobileViewport.current) {
+        isMobileViewport.current = false;
+        setIsCollapsed(desktopCollapsed.current);
+      }
+    };
+
+    syncSidebarWithViewport();
+    mediaQuery.addEventListener('change', syncSidebarWithViewport);
+    return () => mediaQuery.removeEventListener('change', syncSidebarWithViewport);
   }, [isCollapsed]);
 
   // Save active selection to localStorage

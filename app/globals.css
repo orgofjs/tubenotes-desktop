@@ -2,6 +2,9 @@
 @import "./themes/cyberpunk.css";
 @import "./themes/editorial.css";
 @import "./themes/smooth.css";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@custom-variant dark (&:where(:root[data-theme$="-dark"], :root[data-theme$="-navy"]) *);
 
 /* Map our CSS variables into Tailwind theme tokens so named utilities work.
    e.g. bg-background → background-color: var(--background)              */
@@ -23,6 +26,44 @@
   --font-mono: ui-monospace, 'Cascadia Code', 'Courier New', monospace;
   --font-editorial-display: ui-serif, Georgia, serif;
   --font-editorial-body: ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-display);
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
 /* Default theme */
@@ -33,26 +74,26 @@
   --surface-hover: #252525;
   --foreground: #ffffff;
   --foreground-muted: #a0a0a0;
-  
+
   /* Accent Colors - Bold & Sharp */
   --accent-primary: #ff3366;
   --accent-secondary: #00ff88;
   --accent-tertiary: #ffdd00;
   --accent-blue: #00ccff;
-  
+
   /* Status Colors */
   --status-watching: #ff6b35;
   --status-watched: #00ff88;
   --status-important: #ffdd00;
-  
+
   /* Borders & Lines */
   --border: #333333;
   --border-accent: #ff3366;
-  
+
   /* Shadows */
   --shadow-brutal: 4px 4px 0px var(--accent-primary);
   --shadow-brutal-hover: 6px 6px 0px var(--accent-primary);
-  
+
   /* Canvas-specific Colors */
   --color-primary: #ff3366;
   --color-secondary: #00ff88;
@@ -60,7 +101,7 @@
   --color-bg: #0a0a0a;
   --color-text: #ffffff;
   --color-border: #333333;
-  
+
   /* Layout Variables - Default Cyberpunk */
   --sidebar-position: left;
   --sidebar-width: 288px;
@@ -74,6 +115,35 @@
   --button-transform: translate(-2px, -2px);
   --font-weight-display: 700;
   --letter-spacing: 0.05em;
+  --primary: var(--accent-primary);
+  --primary-foreground: var(--background);
+  --secondary: var(--surface);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--surface);
+  --muted-foreground: var(--foreground-muted);
+  --accent: var(--surface-hover);
+  --accent-foreground: var(--foreground);
+  --destructive: var(--accent-primary);
+  --input: var(--border);
+  --ring: var(--accent-primary);
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface);
+  --popover-foreground: var(--foreground);
+  --radius: var(--border-radius);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--accent-primary);
+  --sidebar-primary-foreground: var(--background);
+  --sidebar-accent: var(--surface-hover);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--accent-primary);
+  --chart-1: var(--accent-primary);
+  --chart-2: var(--accent-secondary);
+  --chart-3: var(--accent-tertiary);
+  --chart-4: var(--accent-blue);
+  --chart-5: var(--foreground-muted);
 }
 
 /* Font tokens moved to @theme inline block above */
@@ -661,4 +731,10 @@ body {
 
 .kanban-column-dropzone::-webkit-scrollbar-thumb:hover {
   background: var(--accent-primary);
+}
+/* ---break---              */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
 }

@@ -19,14 +19,13 @@ const priorityColors: Record<KanbanTask['priority'], string> = {
   high: '#ef4444',
 };
 
-const priorityLabels: Record<KanbanTask['priority'], string> = {
-  low: 'low',
-  medium: 'medium',
-  high: 'high',
-};
-
 export default function TaskCard({ task, onEdit, onDelete }: TaskCardProps) {
   const { t } = useTranslation('common');
+  const priorityLabels: Record<KanbanTask['priority'], string> = {
+    low: t('priorityLow'),
+    medium: t('priorityMedium'),
+    high: t('priorityHigh'),
+  };
 
   const {
     attributes,
@@ -84,31 +83,34 @@ export default function TaskCard({ task, onEdit, onDelete }: TaskCardProps) {
             <button
               {...attributes}
               {...listeners}
-              className="mt-0.5 shrink-0 text-foreground-muted opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
+              aria-label={t('dragTask')}
+              className="mt-0.5 shrink-0 cursor-grab text-foreground-muted transition-opacity focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-accent-primary active:cursor-grabbing sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
             >
-              <GripVertical size={14} />
+              <GripVertical size={14} aria-hidden="true" />
             </button>
 
             {/* Title - smaller and muted */}
-            <p className="flex-1 text-sm font-mono text-foreground leading-snug break-all">
+            <p className="flex-1 text-sm font-mono leading-snug text-foreground wrap-break-word">
               {task.title}
             </p>
 
             {/* Action buttons */}
-            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+            <div className="flex shrink-0 items-center gap-1 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
               <button
                 onClick={() => onEdit(task)}
-                className="p-1 text-foreground-muted hover:text-accent-primary transition-colors"
+                aria-label={t('editTask')}
+                className="rounded-sm p-1 text-foreground-muted transition-colors hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-accent-primary"
                 title={t('edit')}
               >
-                <Pencil size={12} />
+                <Pencil size={12} aria-hidden="true" />
               </button>
               <button
                 onClick={() => onDelete(task.id)}
-                className="p-1 text-foreground-muted hover:text-red-500 transition-colors"
+                aria-label={t('deleteTask')}
+                className="rounded-sm p-1 text-foreground-muted transition-colors hover:text-red-500 focus-visible:outline-2 focus-visible:outline-accent-primary"
                 title={t('delete')}
               >
-                <Trash2 size={12} />
+                <Trash2 size={12} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -135,7 +137,7 @@ export default function TaskCard({ task, onEdit, onDelete }: TaskCardProps) {
                   isOverdue ? 'text-red-500' : 'text-foreground-muted'
                 }`}
               >
-                <Calendar size={10} />
+                <Calendar size={10} aria-hidden="true" />
                 {formatDate(task.dueDate)}
               </span>
             )}

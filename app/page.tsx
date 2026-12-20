@@ -353,7 +353,7 @@ export default function Home() {
   }
 
   return (
-    <div className="flex-1 flex flex-col overflow-hidden theme-aware-layout">
+    <div className="min-w-0 flex-1 flex flex-col overflow-hidden theme-aware-layout">
       <AnimatePresence>
         {error && (
           <ErrorMessage
@@ -370,7 +370,7 @@ export default function Home() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="flex-1 flex flex-col overflow-hidden"
+            className="min-w-0 flex-1 flex flex-col overflow-hidden"
           >
             {/* Kanban Header */}
             <motion.header
@@ -400,7 +400,7 @@ export default function Home() {
             </motion.header>
 
             {/* Kanban Content */}
-            <main className="flex-1 overflow-hidden bg-background">
+            <main className="min-w-0 flex-1 overflow-hidden bg-background">
               <KanbanBoard />
             </main>
           </motion.div>
@@ -410,11 +410,11 @@ export default function Home() {
             initial={{ opacity: 0, x: 100 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 100 }}
-            className="flex-1 flex flex-col"
+            className="min-w-0 flex-1 flex flex-col"
           >
             {/* Canvas Header */}
-            <div className="h-18 border-b-3 border-border-color bg-surface px-6 flex items-center justify-between">
-              <div className="flex items-center gap-4">
+            <div className="min-h-18 shrink-0 border-b-3 border-border-color bg-surface px-3 py-2 sm:px-4 lg:px-6 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-4">
                 <button
                   onClick={() => {
                     setViewMode('notes');
@@ -423,27 +423,29 @@ export default function Home() {
                     setSaveStatus('saved');
                     setSelectedTool(null);
                   }}
-                  className="px-4 py-2 bg-surface-hover hover:bg-accent-primary hover:text-background border-2 border-border-color transition-all font-mono text-sm flex items-center gap-2"
+                  className="flex shrink-0 items-center gap-2 border-2 border-border-color bg-surface-hover px-3 py-2 font-mono text-xs transition-all hover:bg-accent-primary hover:text-background focus-visible:outline-2 focus-visible:outline-accent-primary sm:px-4 sm:text-sm"
                 >
-                  <Layers size={16} />
+                  <Layers size={16} aria-hidden="true" />
                   {t('back')}
                 </button>
                 
-                <div className="h-10 w-px bg-border-color" />
+                <div className="h-8 w-px shrink-0 bg-border-color sm:h-10" />
                 
                 {/* Toolbar */}
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1 sm:flex-nowrap sm:gap-2">
                   {/* Selection Tool - Drag to Create */}
                   <button
                     onClick={() => setSelectedTool(selectedTool === 'selection' ? null : 'selection')}
-                    className={`group p-3 rounded-xl transition-all ${
+                    aria-label={t('dragToCreateRectangle')}
+                    aria-pressed={selectedTool === 'selection'}
+                    className={`group rounded-xl p-2 transition-all sm:p-3 ${
                       selectedTool === 'selection'
                         ? 'bg-(--color-accent)/30 ring-2 ring-(--color-accent)'
                         : 'hover:bg-surface-hover'
-                    }`}
+                    } focus-visible:outline-2 focus-visible:outline-accent-primary`}
                     title={t('dragToCreateRectangle')}
                   >
-                    <svg className={`w-6 h-6 stroke-2 fill-none ${selectedTool === 'selection' ? 'stroke-(--color-accent)' : 'stroke-foreground'}`} viewBox="0 0 24 24">
+                    <svg aria-hidden="true" className={`w-6 h-6 stroke-2 fill-none ${selectedTool === 'selection' ? 'stroke-(--color-accent)' : 'stroke-foreground'}`} viewBox="0 0 24 24">
                       <path d="M3 3 L3 21 L21 21" strokeLinecap="round"/>
                       <path d="M7 7 L7 17 L17 17 L17 7 Z" strokeDasharray="4 2"/>
                     </svg>
@@ -452,29 +454,32 @@ export default function Home() {
                   {/* Text Tool - Click to Add Text */}
                   <button
                     onClick={() => setSelectedTool(selectedTool === 'text' ? null : 'text')}
-                    className={`group p-3 rounded-xl transition-all ${
+                    aria-label={t('clickToAddText')}
+                    aria-pressed={selectedTool === 'text'}
+                    className={`group rounded-xl p-2 transition-all sm:p-3 ${
                       selectedTool === 'text'
                         ? 'bg-(--color-accent)/30 ring-2 ring-(--color-accent)'
                         : 'hover:bg-surface-hover'
-                    }`}
+                    } focus-visible:outline-2 focus-visible:outline-accent-primary`}
                     title={t('clickToAddText')}
                   >
-                    <svg className={`w-6 h-6 stroke-2 fill-none ${selectedTool === 'text' ? 'stroke-(--color-accent)' : 'stroke-foreground'}`} viewBox="0 0 24 24">
+                    <svg aria-hidden="true" className={`w-6 h-6 stroke-2 fill-none ${selectedTool === 'text' ? 'stroke-(--color-accent)' : 'stroke-foreground'}`} viewBox="0 0 24 24">
                       <path d="M17 4 L17 2 L7 2 L7 4" strokeLinecap="round"/>
                       <path d="M12 2 L12 22" strokeLinecap="round"/>
                       <path d="M9 22 L15 22" strokeLinecap="round"/>
                     </svg>
                   </button>
 
-                  <div className="w-px h-8 bg-border-color" />
+                  <div className="hidden h-8 w-px bg-border-color sm:block" />
 
                   {/* Markdown Note Button */}
                   <button
                     onClick={() => canvasViewRef.current?.addMarkdownNode()}
-                    className="group p-3 hover:bg-surface-hover rounded-xl transition-all"
+                    aria-label={t('addMarkdownNote')}
+                    className="group rounded-xl p-2 transition-all hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-accent-primary sm:p-3"
                     title={t('addMarkdownNote')}
                   >
-                    <svg className="w-6 h-6 stroke-(--color-accent) stroke-2 fill-none group-hover:fill-(--color-accent)/10" viewBox="0 0 24 24">
+                    <svg aria-hidden="true" className="w-6 h-6 stroke-(--color-accent) stroke-2 fill-none group-hover:fill-(--color-accent)/10" viewBox="0 0 24 24">
                       <path d="M3 8 L3 16 L6 16 L6 11 L8 13 L10 11 L10 16 L13 16 L13 8 Z M15 8 L15 16 L18 16 L21 13 M18 16 L18 8"/>
                     </svg>
                   </button>
@@ -482,9 +487,9 @@ export default function Home() {
               </div>
               
               {/* Right Side - Save Controls */}
-              <div className="flex items-center gap-3">
+              <div className="flex min-w-0 flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
                 {/* Save Status Indicator */}
-                <div className={`px-4 py-2 rounded-lg text-sm font-mono flex items-center gap-2
+                <div role="status" aria-live="polite" className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-2 font-mono text-xs sm:px-4 sm:text-sm
                   ${saveStatus === 'saved' ? 'bg-green-500/10 text-green-500 border-2 border-green-500/30' : ''}
                   ${saveStatus === 'saving' ? 'bg-yellow-500/10 text-yellow-500 border-2 border-yellow-500/30' : ''}
                   ${saveStatus === 'unsaved' ? 'bg-red-500/10 text-red-500 border-2 border-red-500/30' : ''}
@@ -495,7 +500,7 @@ export default function Home() {
                 </div>
 
                 {/* Action Buttons */}
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1 sm:flex-nowrap sm:gap-2">
                   <button
                     onClick={() => {
                       if (canvasViewRef.current && selectedCanvasId) {
@@ -507,29 +512,32 @@ export default function Home() {
                     }}
                     disabled={hasDataLoadError}
                     title={hasDataLoadError ? t('cannotSaveCorruptedData') : t('saveNow')}
-                    className={`group p-3 hover:bg-surface-hover rounded-xl transition-all border-2 border-border-color ${
+                      aria-label={hasDataLoadError ? t('cannotSaveCorruptedData') : t('saveNow')}
+                      className={`group rounded-xl border-2 border-border-color p-2.5 transition-all hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-accent-primary sm:p-3 ${
                       hasDataLoadError ? 'opacity-50 cursor-not-allowed' : ''
                     }`}
                   >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg aria-hidden="true" className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
                     </svg>
                   </button>
                   
-                  <div className="w-px h-6 bg-border-color" />
+                  <div className="hidden h-6 w-px bg-border-color sm:block" />
                   
                   <button
                     onClick={() => canvasViewRef.current?.exportCanvas()}
+                    aria-label={t('exportToFile')}
                     title={t('exportToFile')}
-                    className="group p-3 hover:bg-surface-hover rounded-xl transition-all border-2 border-border-color"
+                    className="group rounded-xl border-2 border-border-color p-2.5 transition-all hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-accent-primary sm:p-3"
                   >
-                    <Download size={18} />
+                    <Download size={18} aria-hidden="true" />
                   </button>
                   <button
                     onClick={() => canvasViewRef.current?.importCanvas()}
                     disabled={canvasEverModified}
+                    aria-label={canvasEverModified ? t('importDisabled') : t('importFromFile')}
                     title={canvasEverModified ? t('importDisabled') : t('importFromFile')}
-                    className={`group p-3 rounded-xl transition-all border-2 border-border-color ${
+                    className={`group rounded-xl border-2 border-border-color p-2.5 transition-all focus-visible:outline-2 focus-visible:outline-accent-primary sm:p-3 ${
                       canvasEverModified
                         ? 'opacity-40 cursor-not-allowed'
                         : 'hover:bg-surface-hover'
@@ -539,8 +547,8 @@ export default function Home() {
                   </button>
                 </div>
                 
-                <div className="flex items-center gap-2 text-foreground-muted">
-                  <Grid3x3 size={20} />
+                <div className="hidden items-center gap-2 text-foreground-muted md:flex">
+                  <Grid3x3 size={20} aria-hidden="true" />
                   <span className="font-mono text-sm">{t('canvasMode')}</span>
                 </div>
               </div>

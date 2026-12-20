@@ -145,3 +145,6 @@ temp/
 
 # Build artifacts
 build/
+
+# mcp
+.mcp.json

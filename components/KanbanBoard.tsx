@@ -218,7 +218,7 @@ export default function KanbanBoard() {
         onDragOver={handleDragOver}
         onDragEnd={handleDragEnd}
       >
-        <div className="flex gap-4 h-full overflow-x-auto p-6">
+        <div className="flex h-full min-w-0 gap-3 overflow-x-auto p-4 sm:gap-4 sm:p-6">
           <KanbanColumn
             columnId="todo"
             tasks={getTasksByColumn('todo')}
