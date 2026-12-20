@@ -70,7 +70,7 @@ TubeNotes ist ein modernes visuelles Wissensmanagementsystem für YouTube-Videos
 - Windows 10+ (64-Bit)
 - macOS 10.13+
 - Linux: Ubuntu 18.04+, Fedora 32+, Debian 10+
-- RAM: -
+- RAM: 4 GB oder mehr empfohlen
 - Festplatte: 300MB freier Speicherplatz
 
 **Entwicklung**

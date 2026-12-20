@@ -3,11 +3,10 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Search, Folder, FolderPlus, ChevronRight, ChevronDown, Star, Clock, Trash2, Grid3x3, Plus, Edit2, Settings, Menu, X, Kanban } from 'lucide-react';
+import { Search, Folder, FolderPlus, ChevronRight, ChevronDown, Star, Clock, Trash2, Grid3x3, Plus, Edit2, Settings, Menu, Kanban } from 'lucide-react';
 import { Folder as FolderType } from '@/types';
 import SettingsModal from './SettingsModal';
 import { canvasAPI } from '@/lib/electronAPI';
-import { useRouter, usePathname } from 'next/navigation';
 
 interface Canvas {
   id: string;
@@ -42,8 +41,6 @@ export default function Sidebar({
   onCanvasSelect,
 }: SidebarProps) {
   const { t } = useTranslation('common');
-  const router = useRouter();
-  const pathname = usePathname();
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set(['root']));
   const [isAddingFolder, setIsAddingFolder] = useState(false);
@@ -225,7 +222,6 @@ export default function Sidebar({
 
     return childFolders.map((folder, index) => {
       const isExpanded = expandedFolders.has(folder.id);
-      const isSelected = selectedFolderId === folder.id;
       const hasChildren = folders.some((f) => f.parentId === folder.id);
 
       return (

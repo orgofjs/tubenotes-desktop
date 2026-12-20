@@ -20,7 +20,7 @@ Short-term improvements focused on stability, usability, and core writing experi
 
 - Improve canvas text editing behavior (keyboard shortcuts, indentation, list continuation)
 - Prevent potential stale auto-save edge cases during rapid canvas switching
-- Minor UI consistency improvements in the sidebar and navigation
+- Continue incremental UI consistency improvements across workspace views
 - Bug fixes and performance improvements based on current usage
 
 ---
@@ -35,7 +35,6 @@ Mid-term features that improve daily usability and desktop integration.
 - Backup and restore for local data
 - Improved Windows installer experience (shortcuts, metadata, portability)
 - Optional Windows file association support for supported file types
-- Kanban Task Mode Feature
 
 ---
 

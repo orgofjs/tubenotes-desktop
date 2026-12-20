@@ -2,6 +2,14 @@
 
 All notable changes to TubeNotes will be documented in this file.
 
+## [0.2.8] - 2026-12-20
+
+- Improved desktop and mobile UI density and navigation hierarchy.
+- Added a compact sidebar header and improved the search experience.
+- Refined Kanban headers, empty states, task actions, and responsive layouts.
+- Added shadcn UI primitives while preserving the existing theme system.
+- Improved sidebar persistence and hydration behavior.
+
 ## [0.2.7] - 2026-02-22
 
 - For developers: Tailwind CSS IntelliSense bugs have been fixed, 

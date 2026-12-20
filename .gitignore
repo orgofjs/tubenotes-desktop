@@ -88,7 +88,6 @@ prisma/migrations/**/migration.sql.backup
 /data/data.json
 
 # IDE
-.vscode/
 .idea/
 *.swp
 *.swo
@@ -101,17 +100,6 @@ Thumbs.db
 # optional data (DECIDE THIS!)
 data/
 data/data.json
-
-# optional docs (not needed for users)
-DEMO_DATA.md
-QUICKSTART.md
-AGENTS.md
-THEME_GUIDE.md
-
-# github internal folder
-.github/UPDATES/
-.github/ProjectFlow.md
-.github/frontend-design.md
 
 /lib/generated/prisma
 
@@ -132,7 +120,6 @@ $RECYCLE.BIN/
 ehthumbs.db
 
 # IDEs
-.vscode/
 .idea/
 *.swp
 *.code-workspace
@@ -147,4 +134,17 @@ temp/
 build/
 
 # mcp
+.playwright-mcp/
+eslint-results.json
 .mcp.json
+
+# local agent/editor instructions
+.vscode/
+AGENTS.md
+.github/copilot-instructions.md
+.github/ProjectFlow.md
+.github/frontend-design.md
+.github/UPDATES/
+DEMO_DATA.md
+QUICKSTART.md
+THEME_GUIDE.md

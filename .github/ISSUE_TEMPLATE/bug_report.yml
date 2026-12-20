@@ -8,7 +8,7 @@ body:
     attributes:
       label: App version
       description: The version you are using (e.g., 0.2.1). If unknown, write "unknown".
-      placeholder: "0.2.1"
+      placeholder: "0.2.8"
     validations:
       required: true
 
@@ -28,7 +28,7 @@ body:
     attributes:
       label: Environment details (optional)
       description: Electron/Node versions or any other relevant info if you know it.
-      placeholder: "Electron 40.x, Node 20.x"
+      placeholder: "Electron 45.8.2, Node 22.12+"
     validations:
       required: false
 
